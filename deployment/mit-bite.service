@@ -1,0 +1,21 @@
+[Unit]
+Description=MIT BITE campus canteen
+After=network.target
+
+[Service]
+User=mitbite
+Group=mitbite
+WorkingDirectory=/opt/mit-bite
+StateDirectory=mit-bite
+StateDirectoryMode=0700
+EnvironmentFile=/etc/mit-bite.env
+ExecStart=/opt/mit-bite/.venv/bin/gunicorn --bind 127.0.0.1:7100 --workers 2 --timeout 45 run:app
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

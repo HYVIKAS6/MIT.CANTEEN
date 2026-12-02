@@ -1,0 +1,28 @@
+{% from 'icons.html' import icon %}
+{% macro food(item) %}
+<article class="food-card" data-food data-name="{{ item.name }}" data-description="{{ item.description }}" data-category="{{ item.category }}" data-price="{{ item.price }}" data-dietary="{{ item.dietary }}">
+<div class="food-image"><img src="{{ item_image(item.image) }}" alt="{{ item.name if item.image != 'fallback.svg' else '' }}" width="480" height="320" loading="lazy">
+{% if not item.available or item.stock==0 %}<span class="photo-tag sold">Sold out</span>{% elif item.sold %}<span class="photo-tag">Popular</span>{% elif item.special %}<span class="photo-tag">Today’s special</span>{% endif %}
+</div>
+<div class="food-body"><div class="food-meta"><span>{{ item.category }}</span><span class="diet">{{ icon('leaf',14) }}{{ item.dietary }}</span></div>
+<div class="food-title"><h3>{{ item.name }}</h3><strong>{{ item.price|money }}</strong></div>
+<p>{{ item.description }}</p>
+<div class="food-actions">
+{% if item.available and item.stock %}
+<label class="quantity-label"><span class="sr-only">Quantity of {{ item.name }}</span><input type="number" value="1" min="1" max="{{ [20,item.stock]|min }}" inputmode="numeric" data-quantity></label>
+<button class="add-button" type="button" data-add="{{ item.id }}" aria-label="Add {{ item.name }} to cart">{{ icon('plus',15) }} Add</button>
+{% else %}
+<button class="add-button" type="button" disabled>Sold out</button>
+{% endif %}
+</div></div>
+</article>
+{% endmacro %}
+{% macro catalog(items) %}
+<div id="catalog" hidden>
+{% for item in items %}<span data-product="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-stock="{{ item.stock if item.available else 0 }}" data-prep="{{ item.prep }}"></span>{% endfor %}
+</div>
+<p id="cart-feedback" class="sr-only" role="status"></p>
+{% endmacro %}
+{% macro mobile_cart() %}
+<a class="mobile-cart button primary" href="/checkout" data-mobile-cart hidden>{{ icon('cart',19) }} <span data-cart-count>0</span> items <strong data-cart-total>₹0</strong> {{ icon('arrow',18) }}</a>
+{% endmacro %}

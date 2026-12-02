@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{{ error.code }} • MIT BITE{% endblock %}
+{% block content %}<section class="shell page-intro"><div class="eyebrow">{{ error.code }}</div><h1>{{ error.name }}</h1><p>{{ error.description }}</p><a href="/" class="button primary">Back to home</a></section>{% endblock %}

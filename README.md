@@ -1,1 +1,85 @@
-MIT campus canteen pre-ordering system
+# MIT BITE
+**Skip the queue. Grab your bite.**
+
+Cloud-Based College Canteen Pre-Ordering • Maharaja Institute of Technology Mysore
+Vikas H Y • 4MH24CA058 • Cloud Computing M23BCS505B • 2026–27
+
+One Flask application serves local Jinja templates, JavaScript and food photographs. SQLite stores menu prices in paise, order-time prices, inventory, pickup bookings, customer accounts and staff roles. Use fictional details. Payment is at the counter.
+
+## Windows PowerShell
+From the project folder, with Python 3.11 or newer installed, run:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+if (!(Test-Path .env)) { .\.venv\Scripts\python -c "import secrets,pathlib; pathlib.Path('.env').write_text('MIT_BITE_SECRET='+secrets.token_hex(32))" }
+$env:MIT_BITE_SECRET = ((Get-Content .env | Where-Object { $_ -match '^MIT_BITE_SECRET=' }) -replace '^MIT_BITE_SECRET=','')
+.\.venv\Scripts\python -m flask --app run init-db
+.\.venv\Scripts\python -m flask --app run seed-demo
+.\.venv\Scripts\python -m flask --app run create-admin canteen
+.\.venv\Scripts\python -m flask --app run run --port 5000
+```
+
+Open http://127.0.0.1:5000/ and open /admin in a private window. The administrator command securely prompts for a password (12–128 characters). On subsequent launches reload the same secret from .env and run the final command. Use the same instance directory to retain tickets.
+
+## Single Ubuntu VM on OpenStack DevStack
+In Horizon select the approved project and create/import an SSH public key. In **Compute → Instances → Launch Instance**, choose the faculty-approved Ubuntu 24.04 Glance image, an available modest flavor (e.g. 1 vCPU and 2 GB RAM), the approved Neutron network/subnet and your key pair. Configure the security group with TCP 22 from the administrator's approved CIDR and TCP 80 or 443 from approved client CIDRs. Use a floating IP only if the authorized clients cannot route to the fixed address. Save the actual address from Horizon. SSH as the Ubuntu image user or use the Horizon console.
+
+Transfer the reviewed source to `~/MIT.CANTEEN` on that VM. From that directory:
+
+```bash
+sudo apt update
+sudo apt install -y python3-venv nginx rsync
+id mitbite >/dev/null 2>&1 || sudo useradd --system --user-group --home-dir /var/lib/mit-bite --shell /usr/sbin/nologin mitbite
+sudo mkdir -p /opt/mit-bite
+sudo rsync -a --exclude=.git --exclude=.venv --exclude=.env --exclude=instance ./ /opt/mit-bite/
+sudo chmod -R a+rX /opt/mit-bite
+cd /opt/mit-bite
+sudo python3 -m venv .venv
+sudo .venv/bin/pip install -r requirements.txt
+sudo install -d -m 700 -o mitbite -g mitbite /var/lib/mit-bite
+sudo python3 - <<'PY'
+import os, secrets
+path = '/etc/mit-bite.env'
+if not os.path.exists(path):
+    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as f:
+        f.write('MIT_BITE_SECRET='+secrets.token_hex(32)+'\nMIT_BITE_INSTANCE=/var/lib/mit-bite\n')
+PY
+sudo bash -c 'set -a; source /etc/mit-bite.env; exec runuser -u mitbite --preserve-environment -- .venv/bin/flask --app run init-db'
+sudo bash -c 'set -a; source /etc/mit-bite.env; exec runuser -u mitbite --preserve-environment -- .venv/bin/flask --app run seed-demo'
+sudo bash -c 'set -a; source /etc/mit-bite.env; exec runuser -u mitbite --preserve-environment -- .venv/bin/flask --app run create-admin canteen'
+sudo install -m 644 deployment/mit-bite.service /etc/systemd/system/
+sudo install -m 644 deployment/nginx.conf /etc/nginx/sites-available/mit-bite
+sudo ln -sfn /etc/nginx/sites-available/mit-bite /etc/nginx/sites-enabled/mit-bite
+sudo unlink /etc/nginx/sites-enabled/default 2>/dev/null || true
+sudo nginx -t
+sudo systemctl daemon-reload
+sudo systemctl enable --now mit-bite nginx
+sudo systemctl reload nginx
+curl --fail http://127.0.0.1/menu -o /dev/null
+```
+
+Use a dedicated project VM for the example Nginx site. Ensure /opt/mit-bite source directories are traversable and files readable by mitbite, e.g. `sudo chmod -R a+rX /opt/mit-bite` before initialization. Dependencies can also be installed from an approved offline wheelhouse. For HTTPS install the approved certificate on Nginx, redirect HTTP to HTTPS, set MIT_BITE_SECURE_COOKIE=1 in the environment file and restart mit-bite. Secure-cookie mode requires HTTPS. Behind this example proxy, the staff login rate limit is shared across proxied clients.
+
+## Faculty demonstration
+1. Open /menu. Add one ₹65 Masala Dosa and two ₹20 Punjabi Samosas. Open checkout, sign in or register, and confirm all three portions remain.
+2. Enter a fictional alias and sample USN and select a future slot. The displayed total is ₹105. Slots are offered for today and tomorrow within configured IST hours.
+3. Place the order and record its actual token. Reopen the ticket from My Orders and open tracking.
+4. In a separate staff session open /admin/kitchen, search for that token, start preparing and mark ready. The tracker checks every four seconds. Mark collected after pickup.
+5. Restart the service, then reboot the VM when authorized. Check `systemctl is-active nginx mit-bite` and reopen the same ticket from the authorized remote client.
+
+Capture the menu, filled order form and confirmation from this run. Also capture the actual Horizon instance, image/flavor, security group, approved network, service status, remote browser, kitchen queue and persisted ticket after reboot. Protect the private ticket URL in shared screenshots.
+
+## Verification and storage
+Run `python -m unittest discover -s tests -v` using the virtual environment. Tests use temporary databases. Live data defaults to instance/canteen.sqlite3. Back up using SQLite's backup API or stop the service before copying the entire instance directory, including uploads. Keep the session secret private and stable. Guest orders placed with this version use the original browser session. Pre-account tickets retain their original private bearer links. New signed-in tickets are accessible from the customer's account.
+
+```mermaid
+flowchart LR
+  Student[Student browser] --> N[Nginx on Ubuntu VM]
+  Staff[Staff browser] --> N
+  N --> G[Gunicorn and Flask]
+  G --> DB[(Local SQLite)]
+  G --> A[Local assets and uploads]
+```
+
+For the optional Chromium test, install Playwright in a test environment containing the application dependencies. Run `python -m pip install playwright`, `python -m playwright install chromium`, then `python tests/browser_flow.py`. The test starts its own temporary Flask server, signs in using isolated browser contexts and restarts the server before reopening the ticket. Set BITE_TEST_OUTPUT to a directory to retain screenshots. BITE_TEST_CHROMIUM can select an existing Chromium executable.

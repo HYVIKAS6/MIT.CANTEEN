@@ -1,0 +1,24 @@
+{% extends 'admin_base.html' %}
+{% block title %}Kitchen board • MIT BITE{% endblock %}
+{% block content %}
+<header class="admin-heading"><div><div class="eyebrow">KITCHEN OPERATIONS</div><h1>Kitchen board</h1><p>Orders are sorted by pickup time. The board refreshes every 15 seconds.</p></div><a class="button secondary" href="/admin/kitchen">Refresh</a></header>
+<p class="muted" id="poll-error" hidden>Couldn’t refresh. Retrying shortly.</p>
+<form class="filter-row" method="get"><label>Find pickup token<input name="token" value="{{ request.args.get('token','') }}" placeholder="MIT-0005"></label><button class="button secondary">Search</button></form>
+<div class="kanban" id="kitchen-board" data-kitchen="{{ url_for('admin.kitchen') }}" tabindex="0" aria-label="Kitchen order columns">
+{% for stage, cards in board.items() %}
+<section class="kanban-column"><h2>{{ 'New Orders' if stage=='Placed' else stage }} <span>{{ cards|length }}</span></h2>
+{% for order, waiting, overdue in cards %}
+<article class="kitchen-card">
+<div class="kitchen-title"><h3>{{ order.token }}</h3>{% if overdue %}<span class="status-pill state-rejected">Overdue</span>{% endif %}</div>
+<p>{{ order.guest }}{% if order.demo %} · Seeded demo{% endif %}</p><p class="kitchen-items">{{ order.summary }}</p>
+{% if order.notes %}<p class="muted">Note: {{ order.notes }}</p>{% endif %}
+<dl class="board-details"><div><dt>Ordered</dt><dd>{{ order.created|pickup }}</dd></div><div><dt>Pickup</dt><dd>{{ order.slot|pickup }}</dd></div><div><dt>Elapsed</dt><dd>{{ waiting }} min</dd></div><div><dt>Total</dt><dd>{{ order.total|money }}</dd></div></dl>
+{% if order.status in transitions %}<form method="post" action="{{ url_for('admin.change_status',order_id=order.id) }}" class="kitchen-actions"><input name="csrf" type="hidden" value="{{ csrf_token() }}">
+{% for target in transitions[order.status] %}<button type="submit" name="status" value="{{ target }}" class="button {{ 'secondary' if target in ('Cancelled','Rejected') else 'primary' }}">{{ {'Accepted':'Accept','Preparing':'Start preparing','Ready':'Mark ready','Collected':'Mark collected','Cancelled':'Cancel','Rejected':'Reject'}[target] }}</button>{% endfor %}
+</form>{% endif %}
+</article>
+{% else %}<p class="empty">No orders</p>{% endfor %}
+</section>
+{% endfor %}
+</div>
+{% endblock %}

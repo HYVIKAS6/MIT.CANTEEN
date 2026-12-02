@@ -1,0 +1,15 @@
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name=='brand' %}<path d="M4 15h16M3 19h18M5 15a7 7 0 0 1 14 0M12 8V5m-2 0h4"/>
+{% elif name=='cart' %}<path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 1 1 6 0v3"/>
+{% elif name=='arrow' %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{% elif name=='clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif name=='pin' %}<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/>
+{% elif name=='search' %}<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>
+{% elif name=='ticket' %}<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Zm11 0v3m0 3v1m0 3v2"/>
+{% elif name=='leaf' %}<path d="M5 19c8-2 13-6 14-14C10 4 4 9 5 19Zm0 0 8-8"/>
+{% elif name=='grid' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+{% else %}<path d="M4 12h16M12 4v16"/>
+{% endif %}
+</svg>
+{%- endmacro %}

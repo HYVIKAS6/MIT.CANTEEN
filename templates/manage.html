@@ -1,0 +1,10 @@
+{% extends 'admin_base.html' %}
+{% block title %}Menu and stock • MIT BITE{% endblock %}
+{% block content %}
+<header class="admin-heading"><div><h1>Menu & stock</h1><p>Manage food details, prices and available portions.</p></div><a class="button primary" href="{{ url_for('admin.edit_menu') }}">{{ icon('plus',18) }} Add item</a></header>
+<section class="panel">
+{% if items %}<div class="table-scroll"><table><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th>Preparation</th><th>Availability</th><th></th></tr></thead>
+<tbody>{% for item in items %}<tr><td><span class="item-cell"><img width="44" height="44" loading="lazy" src="{{ item_image(item.image) }}" alt=""><strong>{{ item.name }}</strong></span></td><td>{{ item.category }}</td><td>{{ item.price|money }}</td><td>{{ item.stock }}{% if item.stock<=item.low_stock %} <small class="low-stock">Low</small>{% endif %}</td><td>{{ item.prep }} min</td><td>{{ 'Archived' if item.archived else ('Unavailable' if not item.available else ('Sold out' if not item.stock else 'Available')) }}</td><td><a class="text-link" href="{{ url_for('admin.edit_menu',item_id=item.id) }}" aria-label="Edit {{ item.name }}">Edit</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">The menu is empty. Run the demo seed command to add the starter categories and menu.</p>{% endif %}
+</section>
+{% endblock %}

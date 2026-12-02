@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from 'food.html' import food, catalog, mobile_cart %}
+{% block content %}
+{{ catalog(items) }}
+<section class="shell hero">
+<div class="hero-copy">
+<div class="eyebrow campus"><span></span> MAHARAJA INSTITUTE OF TECHNOLOGY MYSORE</div>
+<h1>Skip the queue.<br>Grab your <em>bite.</em></h1>
+<p>Fresh campus favourites, ready when you are. Order ahead and pick up between classes.</p>
+<a class="button primary" href="/menu">Order now {{ icon('arrow',19) }}</a>
+<div class="hero-meta"><span class="availability {{ 'closed' if not open_now }}"><i></i>{{ 'Canteen open' if open_now else ('Ordering paused' if config.paused else 'Canteen closed') }}</span><span>{{ icon('clock',16) }} {{ config.opens }}–{{ config.closes }} IST</span></div>
+</div>
+<div class="hero-photo"><img src="/static/images/hero.webp" alt="Crisp masala dosa served with sambar and chutneys" width="960" height="720"><div class="hero-caption"><span>FROM THE CANTEEN</span><strong>Masala Dosa</strong></div></div>
+</section>
+
+<section class="shell category-section" aria-labelledby="categories">
+<h2 id="categories">Explore the menu</h2>
+<div class="categories">
+{% set images=['idli','dosa','samosa','meals','coffee','pav','salad'] %}
+{% for category in categories %}<a href="{{ url_for('student.menu', category=category.name) }}" class="category"><img src="/static/images/{{ images[loop.index0] }}.webp" alt="" width="100" height="100"><span>{{ category.name }}</span></a>{% endfor %}
+</div>
+</section>
+
+<section class="shell section-space" aria-labelledby="popular">
+<div class="section-heading"><div><div class="eyebrow">FAVOURITES</div><h2 id="popular">Popular on campus</h2></div><a class="text-link" href="/menu">View full menu {{ icon('arrow',17) }}</a></div>
+<div class="food-grid home-grid">{% for item in (items|sort(attribute='sold',reverse=true))[:4] if item.sold %}{{ food(item) }}{% else %}<p class="empty">Popular items will appear after orders are collected.</p>{% endfor %}</div>
+</section>
+
+<section class="shell section-space">
+<div class="section-heading"><div><div class="eyebrow">ON THE COUNTER</div><h2>Today’s specials</h2></div></div>
+<div class="food-grid home-grid">{% for item in items if item.special %}{{ food(item) }}{% else %}<p class="empty">No specials today. Browse the full menu for canteen favourites.</p>{% endfor %}</div>
+</section>
+
+<section class="shell workflow" id="how-it-works">
+<div class="section-heading"><div><div class="eyebrow">CAMPUS PICKUP</div><h2>How it works</h2></div></div>
+<div class="workflow-grid">
+<div>{{ icon('cart',25) }}<h3>Build your order</h3><p>Choose your food and how many portions you’d like.</p></div>
+<div>{{ icon('clock',25) }}<h3>Pick a time</h3><p>Choose a pickup slot that fits between classes.</p></div>
+<div>{{ icon('ticket',25) }}<h3>Show your token</h3><p>Bring your pickup token to the counter and pay at the canteen.</p></div>
+</div></section>
+{% endblock %}
+{% block mobile_cart %}{{ mobile_cart() }}{% endblock %}

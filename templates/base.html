@@ -1,0 +1,37 @@
+{% from 'icons.html' import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}MIT BITE • Campus Canteen{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+<script defer src="{{ url_for('static', filename='js/site.js') }}"></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#content">Skip to content</a>
+{% block header %}
+<header class="site-header"><div class="shell navbar">
+<a class="brand" href="{{ url_for('student.home') }}"><span class="brand-mark">{{ icon('brand', 24) }}</span> MIT<span class="brand-accent">BITE</span></a>
+<nav aria-label="Main navigation">
+<a href="{{ url_for('student.home') }}" {% if request.endpoint=='student.home' %}aria-current="page"{% endif %}>Home</a>
+<a href="{{ url_for('student.menu') }}" {% if request.endpoint=='student.menu' %}aria-current="page"{% endif %}>Menu</a>
+<a href="/my-orders">My orders</a>{% if not session.get("customer") %}<a href="/account/login">Sign in</a>{% endif %}
+</nav>
+<a class="cart-link" href="{{ url_for('student.checkout') }}">{{ icon('cart',17) }} <span>My cart</span><b data-cart-count>0</b></a>
+</div></header>
+{% endblock %}
+<main id="content" {% block main_class %}{% endblock %}>
+{% for message in get_flashed_messages() %}<p class="notice shell" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+{% block footer %}
+<footer class="site-footer"><div class="shell footer-row">
+<div><a class="brand" href="/"><span class="brand-mark">{{ icon('brand',22) }}</span> MIT<span class="brand-accent">BITE</span></a>
+<p>Maharaja Institute of Technology Mysore</p></div>
+<div><a href="/menu">Browse menu</a><a href="/admin">Staff portal {{ icon('arrow',15) }}</a></div>
+</div></footer>
+{% endblock %}
+{% block mobile_cart %}{% endblock %}
+</body>
+</html>

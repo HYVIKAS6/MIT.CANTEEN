@@ -1,0 +1,16 @@
+{% extends 'admin_base.html' %}
+{% from 'admin_parts.html' import popular_list,slot_table %}
+{% block title %}Reports • MIT BITE{% endblock %}
+{% block content %}
+<header class="admin-heading"><div><h1>Reports</h1><p>Order activity from SQLite. Aggregate lists include seeded demo orders.</p></div><a class="button secondary" href="/admin/reports.csv">Download daily CSV</a></header>
+<section class="panel admin-section"><h2>Daily order totals</h2>
+{% if daily %}<div class="table-scroll"><table><thead><tr><th>Date (IST)</th><th>Source</th><th>Orders</th><th>Collected value</th></tr></thead><tbody>
+{% for row in daily %}<tr><td>{{ row.day }}</td><td>{{ 'Seeded demo' if row.demo else 'Portal submission' }}</td><td>{{ row.orders }}</td><td>{{ row.value|money }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No orders recorded yet.</p>{% endif %}
+</section>
+<div class="admin-grid">
+<section class="panel"><h2>Food popularity</h2>{{ popular_list(popular) }}</section>
+<section class="panel"><h2>Peak ordering hours</h2>{% if hours %}<ul class="data-list">{% for row in hours %}<li><span>{{ row.hour }}:00 IST</span><strong>{{ row['count'] }} orders</strong></li>{% endfor %}</ul>{% else %}<p class="empty">No orders recorded yet.</p>{% endif %}</section>
+<section class="panel"><h2>Status distribution</h2>{% if statuses %}<ul class="data-list">{% for row in statuses %}<li><span>{{ labels.get(row.status,row.status) }}</span><strong>{{ row['count'] }}</strong></li>{% endfor %}</ul>{% else %}<p class="empty">No orders recorded yet.</p>{% endif %}</section>
+<section class="panel"><h2>Today’s pickup slots</h2>{{ slot_table(slots,config) }}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block body_class %}admin-body{% endblock %}
+{% block header %}
+<aside class="admin-sidebar">
+<a class="brand" href="/admin"><span class="brand-mark">{{ icon('brand',22) }}</span> MIT<span class="brand-accent">BITE</span></a>
+<div class="eyebrow">CANTEEN OPERATIONS</div>
+<nav aria-label="Staff navigation">
+{% set links=[('Dashboard','admin.dashboard','grid'),('Kitchen','admin.kitchen','clock'),('Menu & stock','admin.menu_admin','cart'),('Reports','admin.reports','ticket'),('Settings','admin.configure','pin')] if g.admin.role=='admin' else [('Kitchen','admin.kitchen','clock')] %}
+{% for name, endpoint, symbol in links %}
+<a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ icon(symbol,18) }} {{ name }}</a>
+{% endfor %}
+</nav>
+<div class="admin-sidebar-end"><a href="/">Student portal {{ icon('arrow',16) }}</a>
+<form action="{{ url_for('admin.logout') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form></div>
+</aside>
+{% endblock %}
+{% block main_class %}class="admin-main"{% endblock %}
+{% block footer %}{% endblock %}

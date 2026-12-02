@@ -1,0 +1,23 @@
+{% extends 'admin_base.html' %}
+{% from 'admin_parts.html' import status_badge, slot_table, popular_list %}
+{% block title %}Operations dashboard • MIT BITE{% endblock %}
+{% block content %}
+<header class="admin-heading"><div><div class="eyebrow">CANTEEN OPERATIONS</div><h1>Dashboard</h1><p>Today’s order activity in India Standard Time.</p></div><a class="button primary" href="/admin/kitchen">Open kitchen board {{ icon('arrow',18) }}</a></header>
+<div class="metrics">
+<div class="panel metric"><span>Today’s orders</span><strong>{{ metrics.values()|sum(attribute='count') }}</strong></div>
+{% for title, statuses in [('Pending', ['Placed','Accepted']),('Preparing',['Preparing']),('Ready',['Ready']),('Completed',['Collected']),('Cancelled',['Cancelled']),('Rejected',['Rejected'])] %}
+<div class="panel metric"><span>{{ title }}</span><strong>{% set total=namespace(value=0) %}{% for status in statuses if status in metrics %}{% set total.value=total.value+metrics[status]['count'] %}{% endfor %}{{ total.value }}</strong></div>
+{% endfor %}
+<div class="panel metric"><span>Completed value</span><strong>{{ (metrics.Collected.value if 'Collected' in metrics else 0)|money }}</strong></div>
+</div>
+<section class="panel admin-section">
+<div class="panel-heading"><h2>Recent orders</h2></div>
+{% if recent %}<div class="table-scroll"><table><thead><tr><th>Token</th><th>Guest</th><th>Pickup (IST)</th><th>Status</th><th>Total</th></tr></thead>
+<tbody>{% for order in recent %}<tr><td><strong>{{ order.token }}</strong>{% if order.demo %} <small>Seeded demo</small>{% endif %}</td><td>{{ order.guest }}</td><td>{{ order.slot|pickup }}</td><td>{{ status_badge(order.status) }}</td><td>{{ order.total|money }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">New orders will appear here.</p>{% endif %}
+</section>
+<div class="admin-grid">
+<section class="panel"><h2>Low stock</h2>{% if low %}<ul class="data-list">{% for item in low %}<li><a href="{{ url_for('admin.edit_menu',item_id=item.id) }}">{{ item.name }}</a><strong>{{ item.stock }} left</strong></li>{% endfor %}</ul>{% else %}<p class="empty">No items are below their stock threshold.</p>{% endif %}</section>
+<section class="panel"><h2>Popular items</h2><p class="muted">Collected portions, including seeded demo orders.</p>{{ popular_list(popular) }}</section>
+<section class="panel"><h2>Pickup utilization</h2>{{ slot_table(slots,config) }}</section>
+</div>
+{% endblock %}
